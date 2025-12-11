@@ -2,7 +2,7 @@ name: Daily Crypto Analysis
 
 on:
   schedule:
-    # Runs at 08:00 UTC everyday
+    # Runs at 06:00 UTC everyday
     - cron: '0 6 * * *'
   workflow_dispatch: # Allows manual trigger
 
@@ -16,7 +16,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.9'
+          python-version: '3.11'
 
       - name: Install dependencies
         run: |

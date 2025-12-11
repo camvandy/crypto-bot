@@ -1,7 +1,7 @@
+import logging
 import os
 from dotenv import load_dotenv
-import logging
-from src.analysis import get_pro_analysis
+from src.analyzer import Analyzer
 from src.bot import send_telegram_message
 
 # Configure Logging
@@ -14,28 +14,29 @@ def main():
     # Load environment variables
     load_dotenv()
     
-    logging.info("🚀 Starting Daily Crypto Bot...")
+    logging.info("🚀 Starting Daily Crypto Bot (Optimized)...")
     
-    # 1. Perform Analysis
     try:
-        analysis_message = get_pro_analysis()
+        # 1. Run Analysis
+        analyzer = Analyzer()
+        message = analyzer.run()
+        
         print("\n--- GENERATED MESSAGE ---\n")
-        print(analysis_message)
+        print(message)
         print("\n-------------------------\n")
-    except Exception as e:
-        logging.error(f"Critical Error in Analysis: {e}")
-        return
-
-    # 2. Send to Telegram
-    # Only send if credentials are present to avoid errors during local testing without keys
-    if os.getenv("TELEGRAM_BOT_TOKEN") and os.getenv("TELEGRAM_CHAT_ID"):
-        success = send_telegram_message(analysis_message)
-        if success:
-            logging.info("✅ Daily update sent successfully!")
+        
+        # 2. Send to Telegram
+        if os.getenv("TELEGRAM_BOT_TOKEN") and os.getenv("TELEGRAM_CHAT_ID"):
+            success = send_telegram_message(message)
+            if success:
+                logging.info("✅ Daily update sent successfully!")
+            else:
+                logging.error("❌ Failed to send update.")
         else:
-            logging.error("❌ Failed to send update.")
-    else:
-        logging.warning("⚠️  Telegram credentials not found. Skipping send. (This is expected if running locally without .env keys)")
+            logging.warning("⚠️  Telegram credentials not found. Skipping send.")
+            
+    except Exception as e:
+        logging.error(f"Critical Error: {e}", exc_info=True)
 
 if __name__ == "__main__":
     main()
